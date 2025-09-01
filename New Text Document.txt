@@ -1,0 +1,89 @@
+from flask import Flask, render_template_string, request, redirect, url_for, session, jsonify, send_from_directory
+from web3 import Web3
+import json
+import os
+from datetime import datetime
+
+app = Flask(__name__, static_folder='static')
+app.secret_key = os.urandom(24)
+
+# ===== BLOCKCHAIN CONFIGURATION =====
+w3 = Web3(Web3.HTTPProvider('https://sepolia.infura.io/v3/YOUR_INFURA_PROJECT_ID'))
+contract_address = "0xF60EcE0De1ceD60d1c8DA3fa515Db1f35a23E34C"
+contract_abi = [...]  # Your full ABI here
+
+# ===== APPLICATION DATA =====
+medicines_data = [...]  # Your medicines list here
+users = {"admin@pharmachain.com": {"name": "Admin", "password": "admin123", "is_admin": True}}
+
+# ===== HTML TEMPLATE WITH EMBEDDED CSS/JS =====
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sourabh PharmaChain</title>
+  <style>
+    /* EMBED ALL YOUR CSS DIRECTLY HERE */
+    :root {
+      --primary: #00a8a8;
+      --primary-dark: #008080;
+      --primary-light: #e0f7fa;
+      --secondary: #ff6b6b;
+      --dark: #333;
+      --light: #f8f9fa;
+      --gray: #6c757d;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f5f5;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    /* ADD ALL OTHER CSS RULES HERE */
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <!-- YOUR COMPLETE HTML STRUCTURE HERE -->
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <i class="fas fa-prescription-bottle-alt"></i>
+        <h1>Sourabh PharmaChain</h1>
+      </div>
+      <!-- REST OF YOUR HTML -->
+    </div>
+  </header>
+  
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <script>
+    // YOUR JAVASCRIPT CODE HERE
+    const contractAddress = "0xF60EcE0De1ceD60d1c8DA3fa515Db1f35a23E34C";
+    const abi = %s;
+    
+    // REST OF YOUR JS FUNCTIONS
+    function connectWallet() {
+      console.log("Wallet connection working");
+    }
+  </script>
+</body>
+</html>
+""" % json.dumps(contract_abi)
+
+# ===== FLASK ROUTES =====
+@app.route('/')
+def index():
+    return render_template_string(HTML_TEMPLATE, medicines=medicines_data, user=session.get('user'))
+
+@app.route('/static/<path:filename>')
+def serve_static(filename):
+    return send_from_directory('static', filename)
+
+# ... [ALL YOUR OTHER ROUTES HERE] ...
+
+if __name__ == '__main__':
+    os.makedirs('static/images', exist_ok=True)
+    app.run(debug=True)

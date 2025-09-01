@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sourabh PharmaChain - Blockchain Pharmacy</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00a8a8;
+      --primary-dark: #008080;
+      --primary-light: #e0f7fa;
+      --secondary: #ff6b6b;
+      --dark: #333;
+      --light: #f8f9fa;
+      --gray: #6c757d;
+      --danger: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f5f5;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    /* Header Styles */
+    header {
+      background: white;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.8rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .logo i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+    
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--primary);
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    .nav-links a {
+      color: var(--dark);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+    
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    
+    .user-profile {
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: bold;
+    }
+    
+    .dropdown-menu {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    
+    .user-profile:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    .dropdown-menu a {
+      display: block;
+      padding: 0.75rem 1rem;
+      color: var(--dark);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .dropdown-menu a:hover {
+      background-color: var(--primary-light);
+      color: var(--primary);
+    }
+    
+    .dropdown-menu a i {
+      margin-right: 8px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .wallet-btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0, 168, 168, 0.3);
+    }
+    
+    .wallet-btn:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    
+    .wallet-btn i {
+      font-size: 1rem;
+    }
+    
+    .wallet-address {
+      font-size: 0.8rem;
+      background: rgba(0, 168, 168, 0.1);
+      padding: 0.3rem 0.6rem;
+      border-radius: 20px;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--primary);
+    }
+    
+    .cart-icon {
+      position: relative;
+      font-size: 1.3rem;
+      color: var(--dark);
+      cursor: pointer;
+    }
+    
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background-color: var(--secondary);
+      color: white;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                  url('https://images.unsplash.com/photo-1579684453423-f84349ef60b0?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+      background-size: cover;
+      background-position: center;
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .search-bar {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    .search-bar input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      border-radius: 30px;
+      border: none;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .search-bar button {
+      position: absolute;
+      right: 5px;
+      top: 5px;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    
+    /* Features Section */
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 2rem;
+      background: white;
+      flex-wrap: wrap;
+    }
+    
+    .feature-card {
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 8px;
+      width: 200px;
+      transition: transform 0.3s;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .feature-icon {
+      font-size: 2rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    
+    .feature-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+    
+    /* Offers Banner */
+    .offers-banner {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      margin: 1rem 0;
+    }
+    
+    .offers-container {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .offer-card {
+      background: white;
+      color: var(--dark);
+      padding: 1rem;
+      border-radius: 8px;
+      width: 280px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .offer-card h3 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    /* Medicines Section */
+    .container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .section-title {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 3px;
+      background-color: var(--secondary);
+    }
+    
+    .medicines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .medicine-card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s;
+      position: relative;
+    }
+    
+    .medicine-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    
+    .medicine-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: var(--secondary);
+      color: white;
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    .medicine-image {
+      height: 180px;
+      background-color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 3rem;
+    }
+    
+    .medicine-details {
+      padding: 1.5rem;
+    }
+    
+    .medicine-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .medicine-desc {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    
+    .medicine-price-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .medicine-price {
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 1.3rem;
+    }
+    
+    .original-price {
+      text-decoration: line-through;
+      color: var(--gray);
+      font-size: 0.9rem;
+    }
+    
+    .discount {
+      color: var(--success);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .medicine-stock {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+    
+    .medicine-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+    
+    .add-to-cart {
+      flex: 1;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .add-to-cart:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .buy-now {
+      flex: 1;
+      background-color: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .buy-now:hover {
+      background-color: #e05555;
+    }
+    
+    /* Testimonials */
+    .testimonials {
+      background-color: var(--primary-light);
+      padding: 3rem 1rem;
+      margin: 2rem 0;
+    }
+    
+    .testimonials-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    
+    .testimonial-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .testimonial-text {
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+    
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    
+    .author-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    
+    .author-info h4 {
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    .author-info p {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+    
+    /* FAQ Section */
+    .faq-section {
+      background: white;
+      padding: 3rem 1rem;
+    }
+    
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .faq-item {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 1.5rem;
+    }
+    
+    .faq-question {
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 0.8rem;
+      color: var(--primary);
+    }
+    
+    /* Footer */
+    footer {
+      background: #2d2d2d;
+      color: white;
+      padding: 3rem 0 1.5rem;
+    }
+    
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+    }
+    
+    .footer-col h3 {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+    
+    .footer-col h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      height: 2px;
+      background-color: var(--secondary);
+    }
+    
+    .footer-col ul {
+      list-style: none;
+    }
+    
+    .footer-col ul li {
+      margin-bottom: 0.8rem;
+    }
+    
+    .footer-col ul li a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .footer-col ul li a:hover {
+      color: white;
+      padding-left: 5px;
+    }
+    
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .social-links a {
+      color: white;
+      background-color: rgba(255, 255, 255, 0.1);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    
+    .social-links a:hover {
+      background-color: var(--secondary);
+      transform: translateY(-3px);
+    }
+    
+    .copyright {
+      text-align: center;
+      padding-top: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+    
+    .modal-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+    }
+    
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: inherit;
+    }
+    
+    .modal-btn {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .btn-secondary {
+      background-color: #eee;
+      color: var(--dark);
+    }
+    
+    /* Cart Modal */
+    .cart-items {
+      margin-bottom: 1.5rem;
+    }
+    
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .cart-item-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .cart-item-img {
+      width: 60px;
+      height: 60px;
+      background-color: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      border-radius: 5px;
+    }
+    
+    .cart-item-details h4 {
+      margin-bottom: 0.3rem;
+    }
+    
+    .cart-item-price {
+      color: var(--primary);
+      font-weight: 500;
+    }
+    
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .cart-item-qty {
+      width: 40px;
+      text-align: center;
+      padding: 0.3rem;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+    }
+    
+    .remove-item {
+      color: var(--danger);
+      cursor: pointer;
+    }
+    
+    .cart-total {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .header-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .nav-links {
+        display: none;
+      }
+      
+      .hero h2 {
+        font-size: 1.8rem;
+      }
+      
+      .medicines-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      }
+      
+      .medicine-actions {
+        flex-direction: column;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .hero {
+        padding: 2rem 1rem;
+      }
+      
+      .hero h2 {
+        font-size: 1.5rem;
+      }
+      
+      .medicines-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .feature-card {
+        width: 100%;
+      }
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.6s ease forwards;
+    }
+    
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: var(--success);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      transform: translateX(200%);
+      transition: transform 0.3s ease;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification i {
+      font-size: 1.2rem;
+    }
+    
+    .notification.error {
+      background-color: var(--danger);
+    }
+    
+    .notification.warning {
+      background-color: var(--warning);
+    }
+
+	/* Contact Section Styles */
+.contact-section {
+  background: white;
+  padding: 4rem 0;
+}
+
+.contact-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.contact-info-card {
+  background: var(--primary-light);
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.contact-info-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.contact-info-header i {
+  font-size: 2rem;
+  color: var(--primary);
+}
+
+.contact-info-header h3 {
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+
+.contact-details {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.contact-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.contact-item i {
+  font-size: 1.2rem;
+  color: var(--primary);
+  margin-top: 3px;
+}
+
+.contact-item h4 {
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.contact-item p {
+  color: var(--dark);
+  font-size: 0.9rem;
+}
+
+.contact-form-card {
+  background: white;
+  border-radius: 10px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.contact-form-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--primary);
+}
+
+.map-container {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .contact-container {
+    grid-template-columns: 1fr;
+  }
+}
+.testnet-btn {
+      background-color: var(--warning);
+      color: var(--dark);
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 30px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+    
+    .testnet-btn:hover {
+      background-color: #e0a800;
+    }
+    
+    textarea {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    /* Orders Modal Styles */
+.order-card {
+  transition: all 0.3s;
+  background: white;
+}
+
+.order-card:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+
+#ordersList {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
+/* Scrollbar styling */
+#ordersList::-webkit-scrollbar {
+  width: 6px;
+}
+
+#ordersList::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+#ordersList::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 10px;
+}
+
+#ordersList::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-dark);
+}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-container">
+      <div class="logo">
+        <i class="fas fa-prescription-bottle-alt"></i>
+        <h1>Sourabh PharmaChain</h1>
+      </div>
+      
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#medicines">Medicines</a>
+        <a href="#healthcare">Healthcare</a>
+        <a href="#lab-tests">Lab Tests</a>
+        <a href="#offers">Offers</a>
+      </nav>
+      
+      <div class="nav-right">
+        <div class="cart-icon" id="cartIcon">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        
+        <div class="user-profile" id="userProfile">
+          <div class="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="dropdown-menu" id="dropdownMenu">
+            <a href="#" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</a>
+            <a href="#" id="registerBtn"><i class="fas fa-user-plus"></i> Register</a>
+            <a href="#" id="myProfileBtn" style="display:none;"><i class="fas fa-user-cog"></i> My Profile</a>
+            <a href="#" id="myOrdersBtn" style="display:none;"><i class="fas fa-shopping-bag"></i> My Orders</a>
+            <a href="#" id="logoutBtn" style="display:none;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+        
+		<div class="wallet-section">
+			<button class="wallet-btn" onclick="connectWallet()">
+			  <i class="fas fa-wallet"></i>
+			  <span>Connect Wallet</span>
+			</button>
+			<p class="wallet-address" id="walletAddress"></p>
+			<button class="testnet-btn" onclick="getTestETH()">
+			  <i class="fas fa-faucet"></i> Get Sepolia Test ETH
+			</button>
+		  </div>
+	  </div>  
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h2>Get Medicines Fast with Superfast Delivery</h2>
+      <p>ONLY ON SOURABH PHARMACHAIN - Your trusted blockchain pharmacy</p>
+      <div class="search-bar">
+        <input type="text" id="medicineSearch" placeholder="Search for medicines...">
+        <button onclick="searchMedicines()"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <i class="fas fa-rupee-sign"></i>
+      </div>
+      <h3>Cash on Delivery</h3>
+      <p>On all your orders</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">
+        <i class="fas fa-truck"></i>
+      </div>
+      <h3>Express Delivery</h3>
+      <p>Free* and fast in your city</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">
+        <i class="fas fa-undo"></i>
+      </div>
+      <h3>Easy Returns</h3>
+      <p>No questions asked</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">
+        <i class="fas fa-percentage"></i>
+      </div>
+      <h3>Max Discounts</h3>
+      <p>On all medicines</p>
+    </div>
+  </section>
+
+  <!-- Offers Banner -->
+  <section class="offers-banner">
+    <h2>ORDER & MAIL MAX DISCOUNTS</h2>
+    <div class="offers-container">
+      <div class="offer-card">
+        <h3>APP ONLY OFFER</h3>
+        <p>Get 27% OFF on medicine orders</p>
+      </div>
+      <div class="offer-card">
+        <h3>WEBSITE OFFER</h3>
+        <p>Get FLAT Rs. 2800 OFF on Full Body Health Check Up</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Medicines Section -->
+  <div class="container" id="medicines">
+    <h2 class="section-title">Popular Medicines</h2>
+    <div class="medicines-grid" id="medicinesGrid">
+      <!-- Medicine cards will be added dynamically -->
+    </div>
+  </div>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials">
+    <div class="testimonials-container">
+      <h2 class="section-title">See What Our Customers Have to Say</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-text">I recently tried the pharmacy app for ordering my medicines and to my surprise the delivery was very quick!!!.. Also medicine was packed and handled properly...</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">A</div>
+            <div class="author-info">
+              <h4>Anti</h4>
+              <p>Kolkata</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <p class="testimonial-text">Have purchased medicines from nearby chemists in the past and was not really sure about whole online order process...tried pharmacy app and it was good experience with fast...</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">R</div>
+            <div class="author-info">
+              <h4>Rajdeep</h4>
+              <p>Delhi</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="testimonial-card">
+          <p class="testimonial-text">My mothers daily medicine was not available any of the chemist shops near my home...had to search for them online and found it available on...</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">A</div>
+            <div class="author-info">
+              <h4>Alina</h4>
+              <p>Bengaluru</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq-section">
+    <div class="faq-container">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <h3 class="faq-question">Is buying medicines online safe?</h3>
+        <p>Absolutely! All our medicines undergo a three-step quality check process to ensure they are of high quality. We source our products only from licensed retail pharmacies. PharmaChain is used by 1M+ users across 1200+ cities in India including Bangalore, Delhi, Mumbai, Kolkata, Hyderabad, Gurgaon, Noida, Pune, etc. for purchasing medicines online.</p>
+      </div>
+      
+      <div class="faq-item">
+        <h3 class="faq-question">Why choose us for your medicine home delivery?</h3>
+        <ul>
+          <li>Used by 1M+ customers</li>
+          <li>Delivery in 24-48 hours</li>
+          <li>Over 100K Products for you to select from</li>
+          <li>3-step quality-checked products</li>
+          <li>PharmaChain Plus subscription with exclusive benefits</li>
+          <li>We deliver in 18000+ pin codes across 1200+ cities</li>
+          <li>Scheduled reminders</li>
+          <li>Attractive deals and e-wallet cashbacks</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+<!-- Add this section right before the footer in your HTML -->
+<section class="contact-section" id="contact">
+	<div class="container">
+	  <h2 class="section-title">Contact Us</h2>
+	  
+	  <div class="contact-container">
+		<!-- Contact Info Card -->
+		<div class="contact-info-card">
+		  <div class="contact-info-header">
+			<i class="fas fa-headset"></i>
+			<h3>Customer Support</h3>
+		  </div>
+		  
+		  <div class="contact-details">
+			<div class="contact-item">
+			  <i class="fas fa-phone-alt"></i>
+			  <div>
+				<h4>Phone</h4>
+				<p>+91 7795058577</p>
+			  </div>
+			</div>
+			
+			<div class="contact-item">
+			  <i class="fas fa-envelope"></i>
+			  <div>
+				<h4>Email</h4>
+				<p>Sourabh@pharmachain.com</p>
+			  </div>
+			</div>
+			
+			<div class="contact-item">
+			  <i class="fas fa-map-marker-alt"></i>
+			  <div>
+				<h4>Headquarters</h4>
+				<p>123 Health Street, Medicity<br>Bengaluru, Karnataka 560001</p>
+			  </div>
+			</div>
+			
+			<div class="contact-item">
+			  <i class="fas fa-clock"></i>
+			  <div>
+				<h4>Working Hours</h4>
+				<p>Monday - Saturday: 8AM - 10PM<br>Sunday: 9AM - 8PM</p>
+			  </div>
+			</div>
+		  </div>
+		  
+		  <div class="social-links">
+			<a href="#"><i class="fab fa-whatsapp"></i></a>
+			<a href="#"><i class="fab fa-facebook-f"></i></a>
+			<a href="#"><i class="fab fa-twitter"></i></a>
+			<a href="#"><i class="fab fa-instagram"></i></a>
+		  </div>
+		</div>
+		
+		<!-- Contact Form -->
+		<div class="contact-form-card">
+		  <h3>Send us a message</h3>
+		  <form id="contactForm" onsubmit="submitContactForm(event)">
+			<div class="form-group">
+			  <input type="text" id="contactName" placeholder="Your Name" required>
+			</div>
+			<div class="form-group">
+			  <input type="email" id="contactEmail" placeholder="Your Email" required>
+			</div>
+			<div class="form-group">
+			  <input type="tel" id="contactPhone" placeholder="Phone Number">
+			</div>
+			<div class="form-group">
+			  <textarea id="contactMessage" rows="4" placeholder="Your Message..." required></textarea>
+			</div>
+			<button type="submit" class="submit-btn">
+			  <i class="fas fa-paper-plane"></i> Send Message
+			</button>
+		  </form>
+		</div>
+	  </div>
+	  
+	  <!-- Google Map Embed -->
+	  <div class="map-container">
+		<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.801090689316!2d77.59451431482136!3d12.917990990887888!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae15c49c040309%3A0x6553433f72187bdb!2s123%20Health%20Street%2C%20Medicity%2C%20Bengaluru%2C%20Karnataka%20560001!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin" 
+				width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+	  </div>
+	</div>
+  </section>
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div class="footer-col">
+        <h3>Sourabh PharmaChain</h3>
+        <p>Blockchain-powered pharmacy ensuring secure, transparent medication transactions.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-col">
+        <h3>Company</h3>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Partner with Us</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-col">
+        <h3>Our Services</h3>
+        <ul>
+          <li><a href="#">Order Medicine</a></li>
+          <li><a href="#">Healthcare Products</a></li>
+          <li><a href="#">Lab Tests</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-col">
+        <h3>Need Help</h3>
+        <ul>
+          <li><a href="#">Browse All Medicines</a></li>
+          <li><a href="#">Browse All Molecules</a></li>
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="copyright">
+      &copy; 2025 Sourabh PharmaChain. All rights reserved.
+    </div>
+  </footer>
+  
+  <!-- Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('loginModal')">&times;</span>
+      <h2 class="modal-title">Login</h2>
+      <div class="form-group">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter your password">
+      </div>
+      <button class="modal-btn btn-primary" onclick="login()">Login</button>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="showRegisterModal()">Register</a></p>
+    </div>
+  </div>
+  
+  <!-- Register Modal -->
+  <div class="modal" id="registerModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('registerModal')">&times;</span>
+      <h2 class="modal-title">Register</h2>
+      <div class="form-group">
+        <label for="registerName">Full Name</label>
+        <input type="text" id="registerName" placeholder="Enter your full name">
+      </div>
+      <div class="form-group">
+        <label for="registerEmail">Email</label>
+        <input type="email" id="registerEmail" placeholder="Enter your email">
+      </div>
+      <div class="form-group">
+        <label for="registerPassword">Password</label>
+        <input type="password" id="registerPassword" placeholder="Create a password">
+      </div>
+      <div class="form-group">
+        <label for="registerConfirmPassword">Confirm Password</label>
+        <input type="password" id="registerConfirmPassword" placeholder="Confirm your password">
+      </div>
+      <button class="modal-btn btn-primary" onclick="register()">Register</button>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="showLoginModal()">Login</a></p>
+    </div>
+  </div>
+  
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal('cartModal')">&times;</span>
+      <h2 class="modal-title">Your Cart</h2>
+      <div class="cart-items" id="cartItems">
+        <!-- Cart items will be added dynamically -->
+      </div>
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="modal-btn btn-primary" onclick="checkout()">Proceed to Checkout</button>
+      <button class="modal-btn btn-secondary" onclick="closeModal('cartModal')">Continue Shopping</button>
+    </div>
+  </div>
+  
+  <!-- Notification -->
+  <div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notificationText">Purchase successful!</span>
+  </div>
+
+  <script>
+    const contractAddress = "0xF60EcE0De1ceD60d1c8DA3fa515Db1f35a23E34C";
+    const abi = [
+      {
+        "inputs": [],
+        "stateMutability": "nonpayable",
+        "type": "constructor"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "string",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "price",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "stock",
+            "type": "uint256"
+          }
+        ],
+        "name": "MedicineAdded",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "address",
+            "name": "buyer",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "quantity",
+            "type": "uint256"
+          }
+        ],
+        "name": "MedicineBought",
+        "type": "event"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "string",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "internalType": "uint256",
+            "name": "price",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "stock",
+            "type": "uint256"
+          }
+        ],
+        "name": "addMedicine",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "quantity",
+            "type": "uint256"
+          }
+        ],
+        "name": "buyMedicine",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          }
+        ],
+        "name": "getMedicine",
+        "outputs": [
+          {
+            "components": [
+              {
+                "internalType": "uint256",
+                "name": "id",
+                "type": "uint256"
+              },
+              {
+                "internalType": "string",
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "internalType": "uint256",
+                "name": "price",
+                "type": "uint256"
+              },
+              {
+                "internalType": "uint256",
+                "name": "stock",
+                "type": "uint256"
+              }
+            ],
+            "internalType": "struct PharmaShop.Medicine",
+            "name": "",
+            "type": "tuple"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "name": "medicines",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "id",
+            "type": "uint256"
+          },
+          {
+            "internalType": "string",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "internalType": "uint256",
+            "name": "price",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "stock",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "nextId",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "withdraw",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ];
+    
+    let provider, signer, contract;
+    let medicines = [
+  {
+    id: 1,
+    name: "Paracetamol 500mg",
+    description: "Used to treat fever and mild to moderate pain",
+    price: 0.00012,
+    originalPrice: 0.00015,
+    stock: 50,
+    category: "Pain Relief",
+    image: "images/paracetamol.jpg"
+  },
+  {
+    id: 2,
+    name: "Ibuprofen 400mg",
+    description: "Anti-inflammatory drug used for pain, fever, and inflammation",
+    price: 0.00018,
+    originalPrice: 0.00022,
+    stock: 30,
+    category: "Pain Relief",
+    image: "images/ibuprofen.jpg"
+  },
+  {
+    id: 3,
+    name: "Cetirizine 10mg",
+    description: "Antihistamine used to treat allergies",
+    price: 0.00008,
+    originalPrice: 0.0001,
+    stock: 40,
+    category: "Allergy",
+    image: "images/cetirizine.jpg"
+  },
+  {
+    id: 4,
+    name: "Omeprazole 20mg",
+    description: "Used to treat gastroesophageal reflux disease",
+    price: 0.0002,
+    originalPrice: 0.00025,
+    stock: 25,
+    category: "Acidity",
+    image: "images/omeprazole.jpg"
+  },
+  {
+    id: 5,
+    name: "Amoxicillin 500mg",
+    description: "Antibiotic used to treat bacterial infections",
+    price: 0.0003,
+    originalPrice: 0.00035,
+    stock: 20,
+    category: "Antibiotic",
+    image: "images/amoxicillin.jpg"
+  },
+  {
+    id: 6,
+    name: "Vitamin C 500mg",
+    description: "Essential vitamin for immune system support",
+    price: 0.00012,
+    originalPrice: 0.00015,
+    stock: 60,
+    category: "Vitamin",
+    image: "images/vitamin-c.jpg"
+  },
+  {
+    id: 7,
+    name: "Azithromycin 250mg",
+    description: "Antibiotic for bacterial infections including respiratory tract infections",
+    price: 0.00032,
+    originalPrice: 0.00036,
+    stock: 22,
+    category: "Antibiotic",
+    image: "images/azithromycin.jpg"
+  },
+  {
+    id: 8,
+    name: "Dolo 650mg",
+    description: "Pain reliever and fever reducer",
+    price: 0.00009,
+    originalPrice: 0.00011,
+    stock: 70,
+    category: "Pain Relief",
+    image: "images/dolo.jpg"
+  },
+  {
+    id: 9,
+    name: "Loratadine 10mg",
+    description: "Used to relieve allergy symptoms such as runny nose and sneezing",
+    price: 0.000095,
+    originalPrice: 0.00012,
+    stock: 40,
+    category: "Allergy",
+    image: "images/loratadine.jpg"
+  },
+  {
+    id: 10,
+    name: "Calcium + Vitamin D3",
+    description: "Supports bone health and calcium absorption",
+    price: 0.00025,
+    originalPrice: 0.0003,
+    stock: 35,
+    category: "Supplement",
+    image: "images/calcium-d3.jpg"
+  },
+  {
+    id: 11,
+    name: "Metformin 500mg",
+    description: "Used to control blood sugar levels in type 2 diabetes",
+    price: 0.00018,
+    originalPrice: 0.00021,
+    stock: 50,
+    category: "Diabetes",
+    image: "images/metformin.jpg"
+  },
+  {
+    id: 12,
+    name: "Losartan 50mg",
+    description: "Helps lower blood pressure and prevent strokes",
+    price: 0.00016,
+    originalPrice: 0.00019,
+    stock: 40,
+    category: "Blood Pressure",
+    image: "images/losartan.jpg"
+  },
+  {
+    id: 13,
+    name: "Atorvastatin 10mg",
+    description: "Used to lower cholesterol levels",
+    price: 0.00014,
+    originalPrice: 0.00017,
+    stock: 60,
+    category: "Cholesterol",
+    image: "images/atorvastatin.jpg"
+  },
+  {
+    id: 14,
+    name: "Montelukast 10mg",
+    description: "Used for asthma and allergies",
+    price: 0.00013,
+    originalPrice: 0.00016,
+    stock: 45,
+    category: "Allergy",
+    image: "images/montelukast.jpg"
+  },
+  {
+    id: 15,
+    name: "Ranitidine 150mg",
+    description: "Used to treat and prevent ulcers and GERD",
+    price: 0.00011,
+    originalPrice: 0.00014,
+    stock: 50,
+    category: "Acidity",
+    image: "images/ranitidine.jpg"
+  },
+  {
+    id: 16,
+    name: "Aspirin 75mg",
+    description: "Used as a blood thinner and pain reliever",
+    price: 0.00009,
+    originalPrice: 0.00012,
+    stock: 70,
+    category: "Blood Thinner",
+    image: "images/aspirin.jpg"
+  },
+  {
+    id: 17,
+    name: "Doxycycline 100mg",
+    description: "Antibiotic for treating bacterial infections",
+    price: 0.00022,
+    originalPrice: 0.00025,
+    stock: 30,
+    category: "Antibiotic",
+    image: "images/doxycycline.jpg"
+  },
+  {
+    id: 18,
+    name: "Hydroxychloroquine 200mg",
+    description: "Used to treat autoimmune diseases like RA and lupus",
+    price: 0.00029,
+    originalPrice: 0.00033,
+    stock: 20,
+    category: "Autoimmune",
+    image: "images/hydroxychloroquine.jpg"
+  },
+  {
+    id: 19,
+    name: "Levothyroxine 50mcg",
+    description: "Used to treat hypothyroidism",
+    price: 0.00015,
+    originalPrice: 0.00018,
+    stock: 40,
+    category: "Thyroid",
+    image: "images/levothyroxine.jpg"
+  },
+  {
+    id: 20,
+    name: "Clopidogrel 75mg",
+    description: "Prevents blood clots and heart attacks",
+    price: 0.00024,
+    originalPrice: 0.00028,
+    stock: 25,
+    category: "Heart",
+    image: "images/clopidogrel.jpg"
+  }
+];
+    
+    let isLoggedIn = false;
+    let currentUser = null;
+    
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      renderMedicines();
+      updateCartCount();
+    // Load orders if user is already logged in (helps after refresh)
+    if (localStorage.getItem('pharmachain_user')) {
+    const userData = JSON.parse(localStorage.getItem('pharmachain_user'));
+    isLoggedIn = true;
+    currentUser = userData;
+    updateUserUI();
+    loadOrdersFromStorage();
+  }
+
+      // TEMPORARY NOTIFICATION TESTS - REMOVE LATER
+  setTimeout(() => showNotification("Test success message"), 500);
+  setTimeout(() => showNotification("Test warning", "warning"), 2000);
+  setTimeout(() => showNotification("Test error", "error"), 3500);
+      // Set up event listeners
+      document.getElementById('cartIcon').addEventListener('click', openCartModal);
+      document.getElementById('loginBtn').addEventListener('click', showLoginModal);
+      document.getElementById('registerBtn').addEventListener('click', showRegisterModal);
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('myProfileBtn').addEventListener('click', showProfile);
+      document.getElementById('myOrdersBtn').addEventListener('click', showOrders);
+      
+      // Check if user is already logged in (from localStorage)
+      checkLoginStatus();
+    });
+    
+    // Render medicines to the page
+    function renderMedicines(filteredMedicines = null) {
+      const medicinesGrid = document.getElementById('medicinesGrid');
+      medicinesGrid.innerHTML = '';
+      
+      const medsToRender = filteredMedicines || medicines;
+      
+      medsToRender.forEach(medicine => {
+        const discount = Math.round(((medicine.originalPrice - medicine.price) / medicine.originalPrice) * 100);
+        
+        const medicineCard = document.createElement('div');
+        medicineCard.className = 'medicine-card fade-in';
+medicineCard.innerHTML = `
+  <div class="medicine-badge">${discount}% OFF</div>
+  <div class="medicine-image">
+    <img src="${medicine.image}" alt="${medicine.name}" style="width: 100%; height: 100%; object-fit: cover;" />
+  </div>
+  <div class="medicine-details">
+    <h3 class="medicine-name">${medicine.name}</h3>
+    <p class="medicine-desc">${medicine.description}</p>
+    <div class="medicine-price-container">
+      <span class="medicine-price">Ξ${medicine.price}</span>
+      <span class="original-price">Ξ${medicine.originalPrice}</span>
+      <span class="discount">${discount}% OFF</span>
+    </div>
+    <span class="medicine-stock">In Stock: ${medicine.stock}</span>
+    <div class="medicine-actions">
+      <button class="add-to-cart" onclick="addToCart(${medicine.id})">
+        <i class="fas fa-cart-plus"></i> Add to Cart
+      </button>
+      <button class="buy-now" onclick="buyNow(${medicine.id})">
+        <i class="fab fa-ethereum"></i> Buy with Crypto
+      </button>
+    </div>
+  </div>
+`;
+        medicinesGrid.appendChild(medicineCard);
+      });
+    }
+    
+    // Search medicines
+    function searchMedicines() {
+      const searchTerm = document.getElementById('medicineSearch').value.toLowerCase();
+      
+      if (searchTerm.trim() === '') {
+        renderMedicines();
+        return;
+      }
+      
+      const filtered = medicines.filter(medicine => 
+        medicine.name.toLowerCase().includes(searchTerm) || 
+        medicine.description.toLowerCase().includes(searchTerm) ||
+        medicine.category.toLowerCase().includes(searchTerm)
+      );
+      
+      renderMedicines(filtered);
+      
+      if (filtered.length === 0) {
+        document.getElementById('medicinesGrid').innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">
+            <i class="fas fa-search" style="font-size: 3rem; color: var(--gray); margin-bottom: 1rem;"></i>
+            <h3>No medicines found for "${searchTerm}"</h3>
+            <p>Try a different search term</p>
+          </div>
+        `;
+      }
+    }
+    
+    // Cart functions
+    function addToCart(medicineId) {
+      const medicine = medicines.find(m => m.id === medicineId);
+      
+      if (!medicine) return;
+      
+      const existingItem = cart.find(item => item.id === medicineId);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          id: medicine.id,
+          name: medicine.name,
+          price: medicine.price,
+          quantity: 1,
+          image: medicine.image
+        });
+      }
+      
+      updateCartCount();
+      showNotification(`${medicine.name} added to cart`);
+    }
+    
+    function updateCartCount() {
+      const count = cart.reduce((total, item) => total + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+    
+    function openCartModal() {
+      renderCartItems();
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+    
+    function renderCartItems() {
+      const cartItems = document.getElementById('cartItems');
+      cartItems.innerHTML = '';
+      
+      if (cart.length === 0) {
+        cartItems.innerHTML = `
+          <div style="text-align: center; padding: 2rem;">
+            <i class="fas fa-shopping-cart" style="font-size: 3rem; color: var(--gray); margin-bottom: 1rem;"></i>
+            <h3>Your cart is empty</h3>
+            <p>Add some medicines to get started</p>
+          </div>
+        `;
+        document.getElementById('cartTotal').textContent = '₹0';
+        return;
+      }
+      
+      let total = 0;
+      
+      cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        
+        const cartItem = document.createElement('div');
+        cartItem.className = 'cart-item';
+        cartItem.innerHTML = `
+          <div class="cart-item-info">
+            <div class="cart-item-img">
+              <i class="fas fa-pills"></i>
+            </div>
+            <div class="cart-item-details">
+              <h4>${item.name}</h4>
+              <p class="cart-item-price">₹${item.price}</p>
+            </div>
+          </div>
+          <div class="cart-item-actions">
+            <input type="number" class="cart-item-qty" value="${item.quantity}" min="1" 
+              onchange="updateCartItemQuantity(${item.id}, this.value)">
+            <i class="fas fa-trash remove-item" onclick="removeFromCart(${item.id})"></i>
+          </div>
+        `;
+        
+        cartItems.appendChild(cartItem);
+      });
+      
+      document.getElementById('cartTotal').textContent = `₹${total}`;
+    }
+    
+    function updateCartItemQuantity(medicineId, newQuantity) {
+      const quantity = parseInt(newQuantity);
+      
+      if (isNaN(quantity)) return;
+
+      
+      const item = cart.find(item => item.id === medicineId);
+      
+      if (item) {
+        item.quantity = quantity;
+        renderCartItems();
+      }
+    }
+    
+    function removeFromCart(medicineId) {
+      cart = cart.filter(item => item.id !== medicineId);
+      updateCartCount();
+      renderCartItems();
+      showNotification('Item removed from cart', 'warning');
+    }
+    
+    // Checkout function
+    function checkout() {
+      if (cart.length === 0) {
+        showNotification('Your cart is empty', 'error');
+        return;
+      }
+      
+      if (!isLoggedIn) {
+        showNotification('Please login to proceed with checkout', 'error');
+        showLoginModal();
+        return;
+      }
+      
+      // In a real app, you would process the order here
+      showNotification('Order placed successfully!');
+      cart = [];
+      updateCartCount();
+      closeModal('cartModal');
+    }
+    
+    // Buy now function (single item purchase)
+    function buyNow(medicineId) {
+      if (!isLoggedIn) {
+        showNotification('Please login to purchase', 'error');
+        showLoginModal();
+        return;
+      }
+      
+      const medicine = medicines.find(m => m.id === medicineId);
+      
+      if (!medicine) return;
+      
+      // In a real app, you would process the payment here
+      showNotification(`Purchased ${medicine.name} successfully!`);
+    }
+    
+    // Modal functions
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'flex';
+    }
+    
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+    
+    function showLoginModal() {
+      closeModal('registerModal');
+      showModal('loginModal');
+    }
+    
+    function showRegisterModal() {
+      closeModal('loginModal');
+      showModal('registerModal');
+    }
+    
+	// Contact Form Submission
+function submitContactForm(event) {
+  event.preventDefault();
+  
+  const name = document.getElementById('contactName').value;
+  const email = document.getElementById('contactEmail').value;
+  const phone = document.getElementById('contactPhone').value;
+  const message = document.getElementById('contactMessage').value;
+  
+  // In a real app, you would send this data to your backend
+  console.log('Contact Form Submitted:', { name, email, phone, message });
+  
+  // Show success message
+  showNotification('Thank you! We will contact you soon.');
+  
+  // Reset form
+  event.target.reset();
+}
+    // User authentication functions
+    function login() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      if (!email || !password) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+      }
+      
+      // In a real app, you would validate credentials with a backend
+      isLoggedIn = true;
+      currentUser = {
+        email: email,
+        name: email.split('@')[0]
+      };
+      
+      // Save to localStorage
+      localStorage.setItem('pharmachain_user', JSON.stringify(currentUser));
+      
+      // Update UI
+      updateUserUI();
+      closeModal('loginModal');
+      showNotification('Logged in successfully');
+    }
+    
+    function register() {
+      const name = document.getElementById('registerName').value;
+      const email = document.getElementById('registerEmail').value;
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+      
+      if (!name || !email || !password || !confirmPassword) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+      }
+      
+      if (password !== confirmPassword) {
+        showNotification('Passwords do not match', 'error');
+        return;
+      }
+      
+      // In a real app, you would register the user with a backend
+      isLoggedIn = true;
+      currentUser = {
+        name: name,
+        email: email
+      };
+      
+      // Save to localStorage
+      localStorage.setItem('pharmachain_user', JSON.stringify(currentUser));
+      
+      // Update UI
+      updateUserUI();
+      closeModal('registerModal');
+      showNotification('Account created successfully');
+    }
+    
+    function checkLoginStatus() {
+  const userData = localStorage.getItem('pharmachain_user');
+  
+  if (userData) {
+    isLoggedIn = true;
+    currentUser = JSON.parse(userData);
+    updateUserUI();
+    loadOrdersFromStorage(); // This loads saved orders when user logs in
+  }
+}
+    function updateUserUI() {
+      const loginBtn = document.getElementById('loginBtn');
+      const registerBtn = document.getElementById('registerBtn');
+      const myProfileBtn = document.getElementById('myProfileBtn');
+      const myOrdersBtn = document.getElementById('myOrdersBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const userAvatar = document.querySelector('.user-avatar');
+      
+      if (isLoggedIn) {
+        loginBtn.style.display = 'none';
+        registerBtn.style.display = 'none';
+        myProfileBtn.style.display = 'block';
+        myOrdersBtn.style.display = 'block';
+        logoutBtn.style.display = 'block';
+        
+        // Update avatar with user's first initial
+        userAvatar.innerHTML = currentUser.name.charAt(0).toUpperCase();
+      } else {
+        loginBtn.style.display = 'block';
+        registerBtn.style.display = 'block';
+        myProfileBtn.style.display = 'none';
+        myOrdersBtn.style.display = 'none';
+        logoutBtn.style.display = 'none';
+        
+        // Reset avatar to default icon
+        userAvatar.innerHTML = '<i class="fas fa-user"></i>';
+      }
+    }
+    
+    function showProfile() {
+      showNotification('Profile page would open here', 'warning');
+      // In a real app, you would show the user's profile
+    }
+    
+    function showOrders() {
+      showNotification('Orders page would open here', 'warning');
+      // In a real app, you would show the user's order history
+    }
+    
+	async function connectWallet() {
+      if (!window.ethereum) {
+        showNotification("Please install MetaMask first", "error");
+        window.open("https://metamask.io/download.html", "_blank");
+        return;
+      }
+
+      try {
+        // Request accounts first
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        
+        // Initialize provider and signer
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        signer = provider.getSigner();
+        contract = new ethers.Contract(contractAddress, abi, signer);
+
+        // Get and display address
+        const address = await signer.getAddress();
+        document.getElementById('walletAddress').textContent = 
+          `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+
+        // Check for Sepolia (chainId 11155111)
+        const network = await provider.getNetwork();
+        if (network.chainId !== 11155111) {
+          await switchToSepolia();
+        }
+
+        showNotification("Wallet connected to Sepolia!");
+      } catch (error) {
+        console.error("Connection error:", error);
+        showNotification(
+          error.message.includes("user rejected") 
+            ? "Connection cancelled" 
+            : "Connection failed",
+          "error"
+        );
+      }
+    }
+
+    // 2. Network Switching Helper
+    async function switchToSepolia() {
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: '0xaa36a7' }] // Sepolia
+        });
+      } catch (switchError) {
+        // This error code indicates the chain hasn't been added
+        if (switchError.code === 4902) {
+          try {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: '0xaa36a7',
+                chainName: 'Sepolia Test Network',
+                nativeCurrency: {
+                  name: 'Sepolia ETH',
+                  symbol: 'ETH',
+                  decimals: 18
+                },
+                rpcUrls: ['https://sepolia.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161'], 
+                blockExplorerUrls: ['https://sepolia.etherscan.io/']
+              }]
+            });
+          } catch (addError) {
+            showNotification("Failed to add Sepolia network", "error");
+          }
+        }
+      }
+    }
+
+    // 3. Fixed Test ETH Faucet
+    async function getTestETH() {
+       if (!provider) {
+    showNotification("Please connect wallet first", "error");
+    return;
+  }
+
+  try {
+    const address = await signer.getAddress();
+    showNotification("Requesting test ETH from faucet...", "warning");
+
+    // Try multiple faucets for better reliability
+    const faucetResponses = await Promise.any([
+      // QuickNode Faucet (recommended)
+      fetch(`https://faucet.quicknode.com/ethereum/sepolia`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          address: address,
+          network: "ethereum-sepolia" 
+        })
+      }),
+      
+      // Fallback faucet
+      fetch(`https://sepolia-faucet.pk910.de`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `address=${address}`
+      })
+    ]);
+
+    showNotification("Test ETH requested! Should arrive in 1-2 minutes.");
+    
+  } catch (error) {
+    console.error("Faucet error:", error);
+    showNotification(
+      "Faucet busy - try manually: sepoliafaucet.com", 
+      "warning"
+    );
+  }
+}
+
+    // 4. Enhanced Purchase Function with Order Tracking
+let cart = [];
+let orders = [];
+
+function saveOrdersToStorage() {
+  localStorage.setItem('pharmachain_orders', JSON.stringify(orders));
+}
+
+function loadOrdersFromStorage() {
+  const data = localStorage.getItem('pharmachain_orders');
+  if (data) {
+    orders = JSON.parse(data);
+  }
+}
+
+
+async function buyNow(medicineId) {
+  if (!window.ethereum) {
+    showNotification("Please install MetaMask", "error");
+    return;
+  }
+
+  if (!contract) {
+    showNotification("Please connect wallet first", "error");
+    await connectWallet();
+    if (!contract) return;
+  }
+
+  try {
+    const medicine = medicines.find(m => m.id === medicineId);
+    if (!medicine) {
+      showNotification("Medicine not found", "error");
+      return;
+    }
+
+    // Convert price (example: 0.01 ETH per medicine)
+    const priceInWei = ethers.utils.parseEther("0.01");
+    
+    const tx = await contract.buyMedicine(
+      medicineId,
+      1, // quantity
+      { 
+        value: priceInWei,
+        gasLimit: 300000 
+      }
+    );
+
+    showNotification("Transaction submitted...", "warning");
+    
+    const receipt = await tx.wait();
+    
+    // Record the order
+    const order = {
+      id: Date.now(),
+      medicineId: medicineId,
+      medicineName: medicine.name,
+      quantity: 1,
+      price: "0.01 ETH",
+      date: new Date().toLocaleString(),
+      transactionHash: receipt.transactionHash,
+      status: "Completed"
+    };
+    
+    orders.push(order);
+    saveOrdersToStorage();
+    
+    showNotification(
+      `Purchase successful! TX: ${receipt.transactionHash.slice(0,10)}...`,
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Purchase failed:", error);
+    showNotification(
+      error.message.includes("user rejected") 
+        ? "Transaction cancelled" 
+        : "Payment failed",
+      "error"
+    );
+  }
+}
+
+function saveOrdersToStorage() {
+  if (currentUser) {
+    localStorage.setItem(`pharmachain_orders_${currentUser.email}`, JSON.stringify(orders));
+  }
+}
+
+function loadOrdersFromStorage() {
+  if (currentUser) {
+    const storedOrders = localStorage.getItem(`pharmachain_orders_${currentUser.email}`);
+    if (storedOrders) {
+      orders = JSON.parse(storedOrders);
+    }
+  }
+}
+
+function showOrders() {
+  if (!isLoggedIn) {
+    showNotification('Please login to view your orders', 'error');
+    showLoginModal();
+    return;
+  }
+
+  // Create modal content
+  const modalContent = `
+    <div class="modal-content" style="max-width: 800px;">
+      <span class="close-modal" onclick="closeModal('ordersModal')">&times;</span>
+      <h2 class="modal-title">My Orders</h2>
+      <div class="orders-list" id="ordersList">
+        ${orders.length === 0 ? 
+          `<div style="text-align: center; padding: 2rem;">
+            <i class="fas fa-box-open" style="font-size: 3rem; color: var(--gray); margin-bottom: 1rem;"></i>
+            <h3>No orders yet</h3>
+            <p>Your purchased medicines will appear here</p>
+          </div>` : 
+          orders.map(order => `
+            <div class="order-card" style="border: 1px solid #eee; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; background: white;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; align-items: center;">
+                <h3 style="margin: 0;">${order.medicineName}</h3>
+                <span style="color: var(--primary); font-weight: 500; background: var(--primary-light); padding: 0.3rem 0.6rem; border-radius: 4px;">
+                  ${order.price}
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between; color: var(--gray); font-size: 0.9rem; margin-bottom: 0.5rem;">
+                <div>
+                  <span><i class="fas fa-cube"></i> Qty: ${order.quantity}</span>
+                  <span style="margin-left: 1rem;"><i class="far fa-calendar-alt"></i> ${order.date}</span>
+                </div>
+                <span style="color: ${order.status === 'Completed' ? 'var(--success)' : 'var(--warning)'};">
+                  <i class="fas fa-circle" style="font-size: 0.6rem;"></i> ${order.status}
+                </span>
+              </div>
+              <div style="text-align: right;">
+                <a href="https://sepolia.etherscan.io/tx/${order.transactionHash}" target="_blank" 
+                  style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">
+                  <i class="fas fa-external-link-alt"></i> View Transaction
+                </a>
+              </div>
+            </div>
+          `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Create or update modal
+  let modal = document.getElementById('ordersModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'ordersModal';
+    modal.className = 'modal';
+    document.body.appendChild(modal);
+  }
+  
+  modal.innerHTML = modalContent;
+  modal.style.display = 'flex';
+}
+
+function showNotification(message, type = "success") {
+  const notification = document.getElementById('notification');
+  const notificationText = document.getElementById('notificationText');
+  
+  // Set message and notification type
+  notificationText.textContent = message;
+  notification.className = `notification ${type} show`;
+  
+  // Change icon dynamically
+  const icon = notification.querySelector('i');
+  icon.className = type === 'error' ? 'fas fa-exclamation-circle' : 
+                   type === 'warning' ? 'fas fa-exclamation-triangle' : 
+                   'fas fa-check-circle';
+  
+  // Auto-hide after 3 seconds
+  setTimeout(() => {
+    notification.classList.remove('show');
+  }, 3000);
+}
+</script>
+</body>
+</html>
